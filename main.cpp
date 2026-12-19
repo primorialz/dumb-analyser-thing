@@ -106,11 +106,15 @@ page mode_chooser_page(context_container& context_arg) {
 
 page path_chooser_page(context_container& context_arg) {
     std::string_view msg {(context_arg.chosen_mode == analysis_mode::file_analysis) ? "[enter file path]: " : "[enter dir path]: "};
+    std::error_code err_code;
+
     while (const auto returned_input = prompt_input(msg)) {
         if (!returned_input) break;
         file_system::path given_path {*returned_input};
 
-        if (!is_valid_path(given_path) || (file_system::is_regular_file(given_path) && context_arg.chosen_mode == analysis_mode::directory_analysis) || (file_system::is_directory(given_path) && context_arg.chosen_mode == analysis_mode::file_analysis)) {
+        if (!is_valid_path(given_path) || 
+           (file_system::is_regular_file(given_path, err_code) && !err_code && context_arg.chosen_mode == analysis_mode::directory_analysis) || 
+           (file_system::is_directory(given_path, err_code) && !err_code && context_arg.chosen_mode == analysis_mode::file_analysis)) {
             std::cout << "please input a valid path\n";
             continue;
         }
